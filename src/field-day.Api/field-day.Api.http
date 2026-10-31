@@ -1,0 +1,6 @@
+@field_day.Api_HostAddress = http://localhost:5049
+
+GET {{field_day.Api_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
