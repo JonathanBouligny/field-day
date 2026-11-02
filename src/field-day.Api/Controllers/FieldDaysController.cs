@@ -1,0 +1,25 @@
+using Microsoft.AspNetCore.Mvc;
+
+namespace field_day.Api.Controllers;
+
+[ApiController]
+[Route("api/[controller]")]
+public class FieldDaysController : ControllerBase
+{
+    private static readonly List<FieldDay> _fieldDays = new();
+
+    [HttpPost]
+    public ActionResult<FieldDay> CreateFieldDay(DateOnly date)
+    {
+        FieldDay f = new(date);
+
+        _fieldDays.Add(f);
+        return Ok(f);
+    }
+
+    [HttpGet]
+    public ActionResult<List<FieldDay>> GetFieldDays()
+    {
+        return _fieldDays;
+    }
+}
