@@ -1,0 +1,30 @@
+namespace field_day.Api;
+
+public class FieldDay {
+    public DateOnly date { get; set; }
+    // This could just be sorted in chronological order
+    public List<int>? events { get; set; }
+    public List<int>? registeredParticipants { get; set; }
+    public Guid id { get; set; }
+
+    public FieldDay(DateOnly date) {
+        this.id = Guid.CreateVersion7();
+        this.date = date;
+        this.events = null;
+        this.registeredParticipants = null;
+    }
+}
+
+// Field Day - events, event schedule, scoreboard, Participants, registration for the day. field day id
+
+// Events - event name, event id,  Participants, winners
+// Sign up, start, conclude, no rules in the events, some preset events you can put in your own or make your own presets can be sorted by equipment and no equipment
+
+// Scoreboard - individual board and team board if there are teams 
+
+// Event schedule - lists events
+
+// Participant - name, score, team (optional)
+
+// We need a system to just scan something to the event organizer doesnt have to declare winners the just scan something and get points the even organizer can fix the points but we want that to basically never happen
+// Maybe a qr code that the even organizer has but thats so difficult if theres TONS of winners...
