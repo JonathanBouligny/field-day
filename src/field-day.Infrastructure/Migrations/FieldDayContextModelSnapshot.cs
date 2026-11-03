@@ -56,6 +56,9 @@ namespace field_day.Infrastructure.Migrations
                     b.PrimitiveCollection<List<Guid>>("registeredParticipants")
                         .HasColumnType("uuid[]");
 
+                    b.Property<int>("status")
+                        .HasColumnType("integer");
+
                     b.HasKey("id");
 
                     b.ToTable("fieldDays");

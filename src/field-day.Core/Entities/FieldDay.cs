@@ -8,12 +8,15 @@ public class FieldDay
     public List<Guid>? registeredParticipants { get; set; }
     public Guid id { get; set; }
 
-    public FieldDay(DateOnly date)
+    public FieldDayStatus status { get; set; } = FieldDayStatus.Draft;
+
+    public FieldDay(DateOnly date, FieldDayStatus status)
     {
         this.id = Guid.CreateVersion7();
         this.date = date;
         this.events = null;
         this.registeredParticipants = null;
+        this.status = status;
     }
 }
 

@@ -10,9 +10,9 @@ public class FieldDaysController : ControllerBase
     private static readonly List<FieldDay> _fieldDays = new();
 
     [HttpPost]
-    public ActionResult<FieldDay> CreateFieldDay(DateOnly date)
+    public ActionResult<FieldDay> CreateFieldDay(DateOnly date, FieldDayStatus status)
     {
-        FieldDay f = new(date);
+        FieldDay f = new(date, status);
 
         _fieldDays.Add(f);
         return Ok(f);
