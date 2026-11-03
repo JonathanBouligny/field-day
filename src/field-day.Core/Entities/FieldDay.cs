@@ -1,13 +1,15 @@
-namespace field_day.Api;
+namespace field_day.Core;
 
-public class FieldDay {
+public class FieldDay
+{
     public DateOnly date { get; set; }
     // This could just be sorted in chronological order
-    public List<int>? events { get; set; }
-    public List<int>? registeredParticipants { get; set; }
+    public List<Guid>? events { get; set; }
+    public List<Guid>? registeredParticipants { get; set; }
     public Guid id { get; set; }
 
-    public FieldDay(DateOnly date) {
+    public FieldDay(DateOnly date)
+    {
         this.id = Guid.CreateVersion7();
         this.date = date;
         this.events = null;

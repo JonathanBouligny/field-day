@@ -1,10 +1,11 @@
-<Project Sdk="Microsoft.NET.Sdk.Web">
+﻿<Project Sdk="Microsoft.NET.Sdk.Web">
 
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <RootNamespace>field_day.Api</RootNamespace>
+    <UserSecretsId>5637adf3-adb7-4340-9b76-a3da58ea6df3</UserSecretsId>
   </PropertyGroup>
 
   <ItemGroup>
@@ -13,7 +14,11 @@
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
       <PrivateAssets>all</PrivateAssets>
     </PackageReference>
-    <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="10.0.3" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\field-day.Core\field-day.Core.csproj" />
+    <ProjectReference Include="..\field-day.Infrastructure\field-day.Infrastructure.csproj" />
   </ItemGroup>
 
 </Project>
