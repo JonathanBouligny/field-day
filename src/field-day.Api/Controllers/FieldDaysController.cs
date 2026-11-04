@@ -1,5 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
 using field_day.Core;
+using field_day.Infrastructure;
+using Microsoft.EntityFrameworkCore;
 
 namespace field_day.Api.Controllers;
 
@@ -7,20 +9,25 @@ namespace field_day.Api.Controllers;
 [Route("api/[controller]")]
 public class FieldDaysController : ControllerBase
 {
-    private static readonly List<FieldDay> _fieldDays = new();
+    private readonly FieldDayContext _fieldDays;
+
+    public FieldDaysController(FieldDayContext fieldDays)
+    {
+        this._fieldDays = fieldDays;
+    }
 
     [HttpPost]
-    public ActionResult<FieldDay> CreateFieldDay(DateOnly date, FieldDayStatus status)
+    public async Task<ActionResult<FieldDay>> CreateFieldDay(DateOnly date, FieldDayStatus status)
     {
         FieldDay f = new(date, status);
-
-        _fieldDays.Add(f);
+        _fieldDays.fieldDays.Add(f);
+        await _fieldDays.SaveChangesAsync();
         return Ok(f);
     }
 
     [HttpGet]
-    public ActionResult<List<FieldDay>> GetFieldDays()
+    public async Task<ActionResult<List<FieldDay>>> GetFieldDays()
     {
-        return _fieldDays;
+        return await _fieldDays.fieldDays.ToListAsync();
     }
 }
