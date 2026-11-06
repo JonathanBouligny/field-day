@@ -1,7 +1,7 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
   <ItemGroup>
-    <ProjectReference Include="..\field-day.Core\field-day.Core.csproj" />
+    <ProjectReference Include="..\field-day.ApplicationCore\field-day.ApplicationCore.csproj" />
   </ItemGroup>
 
   <ItemGroup>

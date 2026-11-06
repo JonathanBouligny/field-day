@@ -1,6 +1,6 @@
 namespace field_day.Infrastructure;
 
-using field_day.Core;
+using field_day.ApplicationCore;
 using Microsoft.EntityFrameworkCore;
 
 public class FieldDayService : IFieldDayService

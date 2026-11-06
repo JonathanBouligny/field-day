@@ -17,7 +17,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\field-day.Core\field-day.Core.csproj" />
+    <ProjectReference Include="..\field-day.ApplicationCore\field-day.ApplicationCore.csproj" />
     <ProjectReference Include="..\field-day.Infrastructure\field-day.Infrastructure.csproj" />
   </ItemGroup>
 

@@ -1,5 +1,5 @@
 using Microsoft.EntityFrameworkCore;
-using field_day.Core;
+using field_day.ApplicationCore;
 
 namespace field_day.Infrastructure;
 

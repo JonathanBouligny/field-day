@@ -1,4 +1,4 @@
-namespace field_day.Core;
+namespace field_day.ApplicationCore;
 
 public class FieldDay
 {

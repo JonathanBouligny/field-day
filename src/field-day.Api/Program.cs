@@ -1,4 +1,4 @@
-using field_day.Core;
+using field_day.ApplicationCore;
 using field_day.Infrastructure;
 using Microsoft.EntityFrameworkCore;
 

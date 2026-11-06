@@ -26,7 +26,7 @@ namespace field_day.Infrastructure.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
-            modelBuilder.Entity("field_day.Core.Event", b =>
+            modelBuilder.Entity("field_day.ApplicationCore.Event", b =>
                 {
                     b.Property<Guid>("id")
                         .ValueGeneratedOnAdd()
@@ -44,7 +44,7 @@ namespace field_day.Infrastructure.Migrations
                     b.ToTable("events");
                 });
 
-            modelBuilder.Entity("field_day.Core.FieldDay", b =>
+            modelBuilder.Entity("field_day.ApplicationCore.FieldDay", b =>
                 {
                     b.Property<Guid>("id")
                         .ValueGeneratedOnAdd()
@@ -67,7 +67,7 @@ namespace field_day.Infrastructure.Migrations
                     b.ToTable("fieldDays");
                 });
 
-            modelBuilder.Entity("field_day.Core.Participant", b =>
+            modelBuilder.Entity("field_day.ApplicationCore.Participant", b =>
                 {
                     b.Property<Guid>("id")
                         .ValueGeneratedOnAdd()
@@ -88,7 +88,7 @@ namespace field_day.Infrastructure.Migrations
                     b.ToTable("participants");
                 });
 
-            modelBuilder.Entity("field_day.Core.Team", b =>
+            modelBuilder.Entity("field_day.ApplicationCore.Team", b =>
                 {
                     b.Property<Guid>("id")
                         .ValueGeneratedOnAdd()
