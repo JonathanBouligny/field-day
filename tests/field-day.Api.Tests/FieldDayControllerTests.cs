@@ -20,6 +20,7 @@ public class FieldDayControllerTests
         var result = await controller.GetFieldDays();
 
         // assert - verify that the actual output or side effect matches the expected result using framework assertion methods
+        // We say OkObjectResult because object suffix means a body and in this OK we should have a body.
         var actionResult = Assert.IsType<OkObjectResult>(result.Result);
 
         var dataResult = Assert.IsType<List<FieldDay>>(actionResult.Value);
@@ -40,7 +41,9 @@ public class FieldDayControllerTests
         var result = await controller.GetFieldDay(Guid.NewGuid());
 
         // Assert
-        Assert.IsType<NotFoundObjectResult>(result.Result);
+        // The suffix means carries a body so NotFoundObjectResult would be not found which returned an object vs NotFound is just
+        // returns a not found which is what we want here it wont return anything in the notfound.
+        Assert.IsType<NotFoundResult>(result.Result);
 
     }
 }
