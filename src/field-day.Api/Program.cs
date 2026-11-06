@@ -1,3 +1,4 @@
+using field_day.Core;
 using field_day.Infrastructure;
 using Microsoft.EntityFrameworkCore;
 
@@ -5,7 +6,9 @@ var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddDbContext<FieldDayContext>(options => options.UseNpgsql(builder.Configuration.GetConnectionString("FieldDay")
 ));
+
 // Add services to the container.
+builder.Services.AddScoped<IFieldDayService, FieldDayService>();
 
 builder.Services.AddControllers();
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi

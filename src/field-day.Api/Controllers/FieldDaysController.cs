@@ -1,7 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
 using field_day.Core;
-using field_day.Infrastructure;
-using Microsoft.EntityFrameworkCore;
 
 namespace field_day.Api.Controllers;
 
@@ -9,9 +7,9 @@ namespace field_day.Api.Controllers;
 [Route("api/[controller]")]
 public class FieldDaysController : ControllerBase
 {
-    private readonly FieldDayContext _fieldDays;
+    private readonly IFieldDayService _fieldDays;
 
-    public FieldDaysController(FieldDayContext fieldDays)
+    public FieldDaysController(IFieldDayService fieldDays)
     {
         this._fieldDays = fieldDays;
     }
@@ -19,15 +17,21 @@ public class FieldDaysController : ControllerBase
     [HttpPost]
     public async Task<ActionResult<FieldDay>> CreateFieldDay(DateOnly date, FieldDayStatus status)
     {
-        FieldDay f = new(date, status);
-        _fieldDays.fieldDays.Add(f);
-        await _fieldDays.SaveChangesAsync();
-        return Ok(f);
+        FieldDay f = await _fieldDays.CreateAsync(date, status);
+        return CreatedAtAction(nameof(GetFieldDay), new { id = f.id }, f);
     }
 
     [HttpGet]
     public async Task<ActionResult<List<FieldDay>>> GetFieldDays()
     {
-        return await _fieldDays.fieldDays.ToListAsync();
+        return Ok(await _fieldDays.GetAllAsync());
+    }
+
+    [HttpGet("{id:guid}")]
+    public async Task<ActionResult<FieldDay>> GetFieldDay(Guid id)
+    {
+        var f = await _fieldDays.GetByIdAsync(id);
+        if (f is null) return NotFound();
+        return Ok(f);
     }
 }
