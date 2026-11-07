@@ -8,10 +8,12 @@ namespace field_day.Api.Controllers;
 public class FieldDaysController : ControllerBase
 {
     private readonly IFieldDayService _fieldDays;
+    private readonly ILogger<FieldDaysController> _logger;
 
-    public FieldDaysController(IFieldDayService fieldDays)
+    public FieldDaysController(IFieldDayService fieldDays, ILogger<FieldDaysController> logger)
     {
         this._fieldDays = fieldDays;
+        this._logger = logger;
     }
 
     [HttpPost]

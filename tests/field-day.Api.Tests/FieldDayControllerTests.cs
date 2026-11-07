@@ -14,7 +14,7 @@ public class FieldDayControllerTests
         var mockService = new Mock<IFieldDayService>();
         mockService.Setup(service => service.GetAllAsync()).ReturnsAsync(new List<FieldDay> { new FieldDay(new DateOnly(1995, 05, 12), FieldDayStatus.Published), new FieldDay(new DateOnly(1993, 11, 30), FieldDayStatus.Published) });
 
-        var controller = new FieldDaysController(mockService.Object);
+        var controller = new FieldDaysController(mockService.Object, Microsoft.Extensions.Logging.Abstractions.NullLogger<FieldDaysController>.Instance);
 
         // act - execute the target method function or abi behavior under test idealy focused on a single action
         var result = await controller.GetFieldDays();
@@ -35,7 +35,7 @@ public class FieldDayControllerTests
         var mockService = new Mock<IFieldDayService>();
         mockService.Setup(service => service.GetByIdAsync(It.IsAny<Guid>())).ReturnsAsync((FieldDay?)null);
 
-        var controller = new FieldDaysController(mockService.Object);
+        var controller = new FieldDaysController(mockService.Object, Microsoft.Extensions.Logging.Abstractions.NullLogger<FieldDaysController>.Instance);
 
         // Act
         var result = await controller.GetFieldDay(Guid.NewGuid());

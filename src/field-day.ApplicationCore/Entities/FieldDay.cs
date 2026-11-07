@@ -18,6 +18,18 @@ public class FieldDay
         this.registeredParticipants = null;
         this.status = status;
     }
+
+    // public FieldDay(String id, DateOnly date, FieldDayStatus status)
+    // {
+    //     if (Guid.TryParse(id, out var hello))
+    //     {
+    //         this.id = hello;
+    //     }
+    //     else
+    //     {
+    //         throw new ArgumentException("Id must be a GUID");
+    //     }
+    // }
 }
 
 // Field Day - events, event schedule, scoreboard, Participants, registration for the day. field day id
