@@ -29,4 +29,9 @@ public class FieldDayService : IFieldDayService
         await _fieldDays.SaveChangesAsync();
         return f;
     }
+
+    public async Task<List<FieldDay>> GetByStatusAsync(FieldDayStatus status)
+    {
+        return await _fieldDays.fieldDays.Where(f => f.status.Equals(status)).ToListAsync();
+    }
 }

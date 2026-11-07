@@ -6,4 +6,5 @@ public interface IFieldDayService
     public Task<List<FieldDay>> GetAllAsync();
     public Task<FieldDay?> GetByIdAsync(Guid id);
     public Task<FieldDay> CreateAsync(DateOnly date, FieldDayStatus status);
+    public Task<List<FieldDay>> GetByStatusAsync(FieldDayStatus status);
 }
