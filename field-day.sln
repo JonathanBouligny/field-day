@@ -5,17 +5,17 @@ VisualStudioVersion = 17.0.31903.59
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "src", "src", "{827E0CD3-B72D-47B6-A68D-7590B98EB39B}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "field-day.Api", "src\field-day.Api\field-day.Api.csproj", "{18F3ACB7-2688-4047-8924-BB953237A02E}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "field_day.Api", "src\field_day.Api\field_day.Api.csproj", "{18F3ACB7-2688-4047-8924-BB953237A02E}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "field-day.ApplicationCore", "src\field-day.ApplicationCore\field-day.ApplicationCore.csproj", "{F344C53B-2B18-47D6-A2CE-E51EE2EDB0ED}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "field_day.ApplicationCore", "src\field_day.ApplicationCore\field_day.ApplicationCore.csproj", "{F344C53B-2B18-47D6-A2CE-E51EE2EDB0ED}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "field-day.Infrastructure", "src\field-day.Infrastructure\field-day.Infrastructure.csproj", "{A257FECE-8954-48F6-9DF9-3BBF6FF1EBA5}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "field_day.Infrastructure", "src\field_day.Infrastructure\field_day.Infrastructure.csproj", "{A257FECE-8954-48F6-9DF9-3BBF6FF1EBA5}"
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "tests", "tests", "{0AB3BF05-4346-4AA6-1389-037BE0695223}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "field-day.Api.Tests", "tests\field-day.Api.Tests\field-day.Api.Tests.csproj", "{CADB228F-E27D-42F9-87D0-5B476B10EAFD}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "field_day.Api.Tests", "tests\field_day.Api.Tests\field_day.Api.Tests.csproj", "{CADB228F-E27D-42F9-87D0-5B476B10EAFD}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "field-day.Functions", "src\field-day.Functions\field-day.Functions.csproj", "{7434AAA3-8691-4332-9A8C-D56DA0B5D497}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "field_day.Functions", "src\field_day.Functions\field_day.Functions.csproj", "{7434AAA3-8691-4332-9A8C-D56DA0B5D497}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution

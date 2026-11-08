@@ -6,7 +6,7 @@
     <OutputType>Exe</OutputType>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
-    <RootNamespace>field_day_Functions</RootNamespace>
+    <RootNamespace>field_day.Functions</RootNamespace>
   </PropertyGroup>
 
   <ItemGroup>
@@ -21,8 +21,8 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\field-day.ApplicationCore\field-day.ApplicationCore.csproj" />
-    <ProjectReference Include="..\field-day.Infrastructure\field-day.Infrastructure.csproj" />
+    <ProjectReference Include="..\field_day.ApplicationCore\field_day.ApplicationCore.csproj" />
+    <ProjectReference Include="..\field_day.Infrastructure\field_day.Infrastructure.csproj" />
   </ItemGroup>
 
 </Project>

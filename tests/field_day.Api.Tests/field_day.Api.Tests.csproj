@@ -21,7 +21,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\..\src\field-day.Api\field-day.Api.csproj" />
+    <ProjectReference Include="..\..\src\field_day.Api\field_day.Api.csproj" />
   </ItemGroup>
 
 </Project>
