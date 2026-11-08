@@ -10,6 +10,7 @@ using OpenTelemetry;
 using field_day.Infrastructure;
 using Microsoft.EntityFrameworkCore;
 using field_day.ApplicationCore;
+using Microsoft.Extensions.Configuration;
 
 var builder = FunctionsApplication.CreateBuilder(args);
 
