@@ -22,7 +22,7 @@ public class DailyStatusReport
     }
 
     [Function("DailyStatusReport")]
-    public async Task Run([TimerTrigger("0 0 9 * * *", RunOnStartup = true)] TimerInfo myTimer)
+    public async Task Run([TimerTrigger("0 0 9 * * *")] TimerInfo myTimer)
     {
         string to = _configuration["ReportRecipient"] ?? throw new InvalidOperationException("ReportRecipient configuration value not set.");
 
