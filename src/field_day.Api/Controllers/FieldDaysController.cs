@@ -1,5 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
 using field_day.ApplicationCore;
+using LaunchDarkly.Sdk.Server.Interfaces;
+using LaunchDarkly.Sdk;
 
 namespace field_day.Api.Controllers;
 
@@ -9,11 +11,13 @@ public class FieldDaysController : ControllerBase
 {
     private readonly IFieldDayService _fieldDays;
     private readonly ILogger<FieldDaysController> _logger;
+    private readonly ILdClient _ldclient;
 
-    public FieldDaysController(IFieldDayService fieldDays, ILogger<FieldDaysController> logger)
+    public FieldDaysController(IFieldDayService fieldDays, ILogger<FieldDaysController> logger, ILdClient ldClient)
     {
         this._fieldDays = fieldDays;
         this._logger = logger;
+        this._ldclient = ldClient;
     }
 
     [HttpPost]
@@ -35,5 +39,14 @@ public class FieldDaysController : ControllerBase
         var f = await _fieldDays.GetByIdAsync(id);
         if (f is null) return NotFound();
         return Ok(f);
+    }
+
+    [HttpGet("status/{status}")]
+    public async Task<ActionResult<List<FieldDay>>> GetFieldDaysByStatus(FieldDayStatus status)
+    {
+        var context = Context.New("field-day-api");
+
+        if (!_ldclient.BoolVariation("status-filter", context, false)) return NotFound();
+        return Ok(await _fieldDays.GetByStatusAsync(status));
     }
 }

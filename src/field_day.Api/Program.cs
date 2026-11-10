@@ -1,6 +1,9 @@
 using field_day.ApplicationCore;
 using field_day.Infrastructure;
 using Microsoft.EntityFrameworkCore;
+using LaunchDarkly.Sdk.Server;
+using LaunchDarkly.Sdk.Server.Integrations;
+using LaunchDarkly.Sdk.Server.Interfaces;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -9,6 +12,10 @@ builder.Services.AddDbContext<FieldDayContext>(options => options.UseNpgsql(buil
 
 // Add services to the container.
 builder.Services.AddScoped<IFieldDayService, FieldDayService>();
+
+string path = Path.Combine(builder.Environment.ContentRootPath, "flags.json");
+Configuration config = Configuration.Builder("local-file-only").DataSource(FileData.DataSource().FilePaths(path).AutoUpdate(true)).Events(Components.NoEvents).Build();
+builder.Services.AddSingleton<ILdClient>(sp => new LdClient(config));
 
 builder.Services.AddControllers();
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
@@ -27,5 +34,6 @@ app.UseHttpsRedirection();
 app.UseAuthorization();
 
 app.MapControllers();
+
 
 app.Run();
