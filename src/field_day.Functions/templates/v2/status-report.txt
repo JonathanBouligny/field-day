@@ -1,0 +1,1 @@
+Daily status report. Field days in Error: {Count}. Ids: {Ids}. Please review before 10:00.

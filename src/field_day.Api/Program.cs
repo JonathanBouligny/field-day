@@ -15,7 +15,7 @@ builder.Services.AddScoped<IFieldDayService, FieldDayService>();
 
 string path = Path.Combine(builder.Environment.ContentRootPath, "flags.json");
 Configuration config = Configuration.Builder("local-file-only").DataSource(FileData.DataSource().FilePaths(path).AutoUpdate(true)).Events(Components.NoEvents).Build();
-builder.Services.AddSingleton<ILdClient>(sp => new LdClient(config));
+builder.Services.AddSingleton<ILdClient>(_ => new LdClient(config));
 
 builder.Services.AddControllers();
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi

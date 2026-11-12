@@ -11,6 +11,7 @@
 
   <ItemGroup>
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <PackageReference Include="LaunchDarkly.ServerSdk" Version="8.17.2" />
     <PackageReference Include="Microsoft.Azure.Functions.Worker" Version="2.52.0" />
     <PackageReference Include="Microsoft.Azure.Functions.Worker.Extensions.Timer" Version="4.3.1" />
     <PackageReference Include="Microsoft.Azure.Functions.Worker.OpenTelemetry" Version="1.2.0" />
@@ -23,6 +24,10 @@
   <ItemGroup>
     <ProjectReference Include="..\field_day.ApplicationCore\field_day.ApplicationCore.csproj" />
     <ProjectReference Include="..\field_day.Infrastructure\field_day.Infrastructure.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="flags.json;templates\**" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
 </Project>
