@@ -6,6 +6,8 @@ using LaunchDarkly.Sdk;
 using LaunchDarkly.Sdk.Server.Integrations;
 using LaunchDarkly.Sdk.Server;
 using LaunchDarkly.Sdk.Server.Interfaces;
+using System.Security.Claims;
+using Microsoft.AspNetCore.Http;
 
 namespace field_day.Api.Tests;
 
@@ -31,6 +33,17 @@ public class FieldDayControllerTests
 
         Configuration config = Configuration.Builder("local-file-only").DataSource(td).Events(Components.NoEvents).Build();
         return new LdClient(config);
+    }
+
+    private static void SignIn(ControllerBase controller, string name, string teamId, bool admin = false)
+    {
+        var claims = new List<Claim> { new(ClaimTypes.Name, name), new("teamId", teamId) };
+        if (admin) claims.Add(new(ClaimTypes.Role, "admin"));
+        controller.ControllerContext = new ControllerContext
+        {
+            // {} object initializer () constructor
+            HttpContext = new DefaultHttpContext { User = new ClaimsPrincipal(new ClaimsIdentity(claims, "Test")) }
+        };
     }
 
     [Fact]
@@ -60,8 +73,6 @@ public class FieldDayControllerTests
         // Arrange
         var mockService = new Mock<IFieldDayService>();
         mockService.Setup(service => service.GetByIdAsync(It.IsAny<Guid>())).ReturnsAsync((FieldDay?)null);
-
-
         var controller = new FieldDaysController(mockService.Object, Microsoft.Extensions.Logging.Abstractions.NullLogger<FieldDaysController>.Instance, FakeLdClient(true, "team-a"));
 
         // Act
@@ -79,9 +90,9 @@ public class FieldDayControllerTests
         // Arrange
         var mockService = new Mock<IFieldDayService>();
         var controller = new FieldDaysController(mockService.Object, Microsoft.Extensions.Logging.Abstractions.NullLogger<FieldDaysController>.Instance, FakeLdClient(false, "team-a"));
-
+        SignIn(controller, "bob", "team-a");
         // Act
-        var result = await controller.GetFieldDaysByStatus(FieldDayStatus.Error, "team-a");
+        var result = await controller.GetFieldDaysByStatus(FieldDayStatus.Error);
 
         // Assert
         Assert.IsType<NotFoundResult>(result.Result);
@@ -97,8 +108,10 @@ public class FieldDayControllerTests
         var mockService = new Mock<IFieldDayService>();
         mockService.Setup(service => service.GetByStatusAsync(It.IsAny<FieldDayStatus>())).ReturnsAsync([new FieldDay(new DateOnly(1995, 5, 12), FieldDayStatus.Error)]);
         var controller = new FieldDaysController(mockService.Object, Microsoft.Extensions.Logging.Abstractions.NullLogger<FieldDaysController>.Instance, FakeLdClient(true, "team-a"));
+        SignIn(controller, "bob", "team-a");
+
         //act
-        var result = await controller.GetFieldDaysByStatus(FieldDayStatus.Error, "team-a");
+        var result = await controller.GetFieldDaysByStatus(FieldDayStatus.Error);
 
         // assert
         var actionResult = Assert.IsType<OkObjectResult>(result.Result);
@@ -113,9 +126,10 @@ public class FieldDayControllerTests
         // arrange
         var mockService = new Mock<IFieldDayService>();
         var controller = new FieldDaysController(mockService.Object, Microsoft.Extensions.Logging.Abstractions.NullLogger<FieldDaysController>.Instance, FakeLdClient(true, "team-a"));
+        SignIn(controller, "bob", "team-c");
 
         // act
-        var result = await controller.GetFieldDaysByStatus(FieldDayStatus.Error, "team-c");
+        var result = await controller.GetFieldDaysByStatus(FieldDayStatus.Error);
 
         // assert
         Assert.IsType<NotFoundResult>(result.Result);

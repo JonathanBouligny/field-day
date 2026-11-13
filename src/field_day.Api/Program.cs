@@ -4,6 +4,7 @@ using Microsoft.EntityFrameworkCore;
 using LaunchDarkly.Sdk.Server;
 using LaunchDarkly.Sdk.Server.Integrations;
 using LaunchDarkly.Sdk.Server.Interfaces;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -17,6 +18,9 @@ string path = Path.Combine(builder.Environment.ContentRootPath, "flags.json");
 Configuration config = Configuration.Builder("local-file-only").DataSource(FileData.DataSource().FilePaths(path).AutoUpdate(true)).Events(Components.NoEvents).Build();
 builder.Services.AddSingleton<ILdClient>(_ => new LdClient(config));
 
+
+builder.Services.AddAuthorization();
+builder.Services.AddAuthentication("Bearer").AddJwtBearer();
 builder.Services.AddMemoryCache();
 
 builder.Services.AddControllers();
