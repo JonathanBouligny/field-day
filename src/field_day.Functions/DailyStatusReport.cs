@@ -43,7 +43,7 @@ public class DailyStatusReport
         string subject = "Number of errors " + errored.Count;
 
         Context context = Context.New("daily-status-report-function");
-        string version = _ldClient.StringVariation("status-report-template", context, "");
+        string version = _ldClient.StringVariation("status-report-template", context, "v1");
         _logger.LogInformation("Using status report template version {version}", version);
         string template = await _templateStore.GetAsync("status-report", version);
         string body = template.Replace("{Count}", errored.Count.ToString()).Replace("{Ids}", string.Join(",", errored.Select(f => f.id)));

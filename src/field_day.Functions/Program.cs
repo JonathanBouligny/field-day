@@ -25,7 +25,7 @@ if (!string.IsNullOrEmpty(Environment.GetEnvironmentVariable("APPLICATIONINSIGHT
 
 builder.Services.AddDbContext<FieldDayContext>(options => options.UseNpgsql(builder.Configuration.GetConnectionString("FieldDay")));
 builder.Services.AddScoped<IFieldDayService, FieldDayService>();
-builder.Services.AddScoped<ITemplateStore, FileTemplateStore>(_ => new FileTemplateStore(Path.Combine(AppContext.BaseDirectory, "templates")));
+builder.Services.AddSingleton<ITemplateStore, FileTemplateStore>(_ => new FileTemplateStore(Path.Combine(AppContext.BaseDirectory, "templates")));
 builder.Services.AddSingleton<IEmailSender, LoggingEmailSender>();
 
 

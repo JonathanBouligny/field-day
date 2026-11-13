@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Mvc;
 using field_day.ApplicationCore;
 using LaunchDarkly.Sdk.Server.Interfaces;
 using LaunchDarkly.Sdk;
+using field_day.Models;
 
 namespace field_day.Api.Controllers;
 
@@ -21,9 +22,9 @@ public class FieldDaysController : ControllerBase
     }
 
     [HttpPost]
-    public async Task<ActionResult<FieldDay>> CreateFieldDay(DateOnly date, FieldDayStatus status)
+    public async Task<ActionResult<FieldDay>> CreateFieldDay(CreateFieldDayRequest request)
     {
-        FieldDay f = await _fieldDays.CreateAsync(date, status);
+        FieldDay f = await _fieldDays.CreateAsync(request.date, request.status);
         return CreatedAtAction(nameof(GetFieldDay), new { id = f.id }, f);
     }
 
