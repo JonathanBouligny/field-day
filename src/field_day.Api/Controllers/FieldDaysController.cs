@@ -55,6 +55,7 @@ public class FieldDaysController : ControllerBase
         // So we get a json variation thats an ld value in the context we created and the default value is an Array
         // Then we convert the LdValue Array to a list of strings, So the empty list means no ones allowed
         // global switch
+        // The default here only happens where the flag cant be evluated at all like a mispelled key or the store is empty. Nothing in the testing hits this.
         if (!_ldclient.BoolVariation("status-filter", context, false)) return NotFound();
         var teams = _ldclient.JsonVariation("status-filter-teams", context, LdValue.ArrayOf()).AsList(LdValue.Convert.String);
         // team switch

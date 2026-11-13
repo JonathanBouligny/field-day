@@ -8,6 +8,7 @@ using LaunchDarkly.Sdk.Server;
 using LaunchDarkly.Sdk.Server.Interfaces;
 using System.Security.Claims;
 using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Http.HttpResults;
 
 namespace field_day.Api.Tests;
 
@@ -19,15 +20,23 @@ public class FieldDayControllerTests
         var td = TestData.DataSource();
         // I need variation for all here because it lets me set the value in each place i want
         // Variation works like this in a boolean its 0 - true 1 - false so when we ask for status filter its saying spot 0 false and putting false there
-        td.Update(td.Flag("status-filter").VariationForAll(statusFilter));
+
+        td.Update(td.Flag("status-filter")
+          .IfMatch("role", LdValue.Of("admin")).ThenReturn(true)
+          .IfMatch("teamId", teams.Select(LdValue.Of).ToArray()).ThenReturn(true)
+          // This fallthrough comes when no rule is matched
+          .FallthroughVariation(statusFilter));
+
+
+        // td.Update(td.Flag("status-filter").VariationForAll(statusFilter));
 
         // var items = new List<LdValue>();
         // foreach (var team in teams)
         // {
         //     items.Add(LdValue.Of(team));
         // }
-
         // var teamArray = LdValue.ArrayOf(items.ToArray());
+
         var teamArray = LdValue.ArrayOf(teams.Select(LdValue.Of).ToArray());
         td.Update(td.Flag("status-filter-teams").Variations(teamArray).VariationForAll(0));
 
@@ -85,12 +94,12 @@ public class FieldDayControllerTests
     }
 
     [Fact]
-    public async Task GetFieldDaysByStatus_ReturnsNotFound_WhenFlagIsOff()
+    public async Task GetFieldDaysByStatus_ReturnsNotFound_WhenFallthroughIsOff()
     {
         // Arrange
         var mockService = new Mock<IFieldDayService>();
         var controller = new FieldDaysController(mockService.Object, Microsoft.Extensions.Logging.Abstractions.NullLogger<FieldDaysController>.Instance, FakeLdClient(false, "team-a"));
-        SignIn(controller, "bob", "team-a");
+        SignIn(controller, "carol", "team-z");
         // Act
         var result = await controller.GetFieldDaysByStatus(FieldDayStatus.Error);
 
@@ -127,6 +136,61 @@ public class FieldDayControllerTests
         var mockService = new Mock<IFieldDayService>();
         var controller = new FieldDaysController(mockService.Object, Microsoft.Extensions.Logging.Abstractions.NullLogger<FieldDaysController>.Instance, FakeLdClient(true, "team-a"));
         SignIn(controller, "bob", "team-c");
+
+        // act
+        var result = await controller.GetFieldDaysByStatus(FieldDayStatus.Error);
+
+        // assert
+        Assert.IsType<NotFoundResult>(result.Result);
+        mockService.Verify(service => service.GetByStatusAsync(It.IsAny<FieldDayStatus>()), Times.Never);
+    }
+
+    [Fact]
+    public async Task GetFieldDaysByStatus_ReturnsOk_WhenAdminRuleMatches()
+    {
+        // Arrange
+        var mockService = new Mock<IFieldDayService>();
+        mockService.Setup(service => service.GetByStatusAsync(It.IsAny<FieldDayStatus>())).ReturnsAsync([new FieldDay(new DateOnly(1995, 5, 12), FieldDayStatus.Error)]);
+        var controller = new FieldDaysController(mockService.Object, Microsoft.Extensions.Logging.Abstractions.NullLogger<FieldDaysController>.Instance, FakeLdClient(false, "team-a", "team-b"));
+        SignIn(controller, "alice", "team-a", admin: true);
+
+        // Act
+        var result = await controller.GetFieldDaysByStatus(FieldDayStatus.Error);
+
+        // Assert
+        var actionResult = Assert.IsType<OkObjectResult>(result.Result);
+
+        var dataResult = Assert.IsType<List<FieldDay>>(actionResult.Value);
+
+        Assert.Single(dataResult);
+    }
+
+    [Fact]
+    public async Task GetFieldDaysByStatus_ReturnsOk_WhenTeamRuleMatches()
+    {
+        // arrange
+        var mockService = new Mock<IFieldDayService>();
+        mockService.Setup(service => service.GetByStatusAsync(It.IsAny<FieldDayStatus>())).ReturnsAsync([new FieldDay(new DateOnly(1995, 5, 12), FieldDayStatus.Error)]);
+        var controller = new FieldDaysController(mockService.Object, Microsoft.Extensions.Logging.Abstractions.NullLogger<FieldDaysController>.Instance, FakeLdClient(false, "team-a", "team-b"));
+        SignIn(controller, "alice", "team-a", admin: false);
+
+        // act
+        var result = await controller.GetFieldDaysByStatus(FieldDayStatus.Error);
+
+        // assert
+        var actionResult = Assert.IsType<OkObjectResult>(result.Result);
+        var dataResult = Assert.IsType<List<FieldDay>>(actionResult.Value);
+
+        Assert.Single(dataResult);
+    }
+
+    [Fact]
+    public async Task GetFieldDaysByStatus_ReturnsNotFound_WhenNoRuleMatches()
+    {
+        // arrange
+        var mockService = new Mock<IFieldDayService>();
+        var controller = new FieldDaysController(mockService.Object, Microsoft.Extensions.Logging.Abstractions.NullLogger<FieldDaysController>.Instance, FakeLdClient(false, "team-a", "team-b"));
+        SignIn(controller, "alice", "team-z", admin: false);
 
         // act
         var result = await controller.GetFieldDaysByStatus(FieldDayStatus.Error);
