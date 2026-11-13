@@ -28,8 +28,11 @@ builder.Services.AddScoped<IFieldDayService, FieldDayService>();
 builder.Services.AddScoped<ITemplateStore, FileTemplateStore>(_ => new FileTemplateStore(Path.Combine(AppContext.BaseDirectory, "templates")));
 builder.Services.AddSingleton<IEmailSender, LoggingEmailSender>();
 
+
 string path = Path.Combine(AppContext.BaseDirectory, "flags.json");
 Configuration config = Configuration.Builder("local-file-only").DataSource(FileData.DataSource().FilePaths(path).AutoUpdate(true)).Events(Components.NoEvents).Build();
 builder.Services.AddSingleton<ILdClient>(_ => new LdClient(config));
+
+builder.Services.AddMemoryCache();
 
 builder.Build().Run();
