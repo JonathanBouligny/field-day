@@ -1,6 +1,21 @@
-@field_day.Api_HostAddress = http://localhost:5049
+@field_day.Api_HostAddress = https://localhost:7287
+@bob = <paste bob token>
 
-GET {{field_day.Api_HostAddress}}/weatherforecast/
+GET {{field_day.Api_HostAddress}}/api/fielddays
 Accept: application/json
 
 ###
+
+GET {{field_day.Api_HostAddress}}/api/fielddays/status/Error
+Authorization: Bearer {{bob}}
+
+###
+
+POST {{field_day.Api_HostAddress}}/api/fielddays
+Authorization: Bearer {{bob}}
+Content-Type: application/json
+
+{
+  "date": "2026-12-05",
+  "status": 0
+}

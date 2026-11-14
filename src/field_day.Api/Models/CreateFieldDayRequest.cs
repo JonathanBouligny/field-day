@@ -1,4 +1,4 @@
-namespace field_day.Models;
+namespace field_day.Api.Models;
 
 using field_day.ApplicationCore;
 

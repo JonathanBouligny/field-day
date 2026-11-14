@@ -2,7 +2,7 @@ using Microsoft.AspNetCore.Mvc;
 using field_day.ApplicationCore;
 using LaunchDarkly.Sdk.Server.Interfaces;
 using LaunchDarkly.Sdk;
-using field_day.Models;
+using field_day.Api.Models;
 using Microsoft.AspNetCore.Authorization;
 
 namespace field_day.Api.Controllers;

@@ -12,7 +12,7 @@ using Microsoft.AspNetCore.Http.HttpResults;
 
 namespace field_day.Api.Tests;
 
-public class FieldDayControllerTests
+public class FieldDaysControllerTests
 {
     // Params accepts true, "one", "two", "trhee" and wraps them up into the one teams varaible
     private static ILdClient FakeLdClient(bool statusFilter, params string[] teams)
