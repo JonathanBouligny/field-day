@@ -30,8 +30,11 @@ builder.Services.AddSingleton<IEmailSender, LoggingEmailSender>();
 
 
 string path = Path.Combine(AppContext.BaseDirectory, "flags.json");
-Configuration config = Configuration.Builder("local-file-only").DataSource(FileData.DataSource().FilePaths(path).AutoUpdate(true)).Events(Components.NoEvents).Build();
-builder.Services.AddSingleton<ILdClient>(_ => new LdClient(config));
+string? sdkKey = builder.Configuration["LaunchDarkly:SdkKey"];
+Configuration ldConfig = string.IsNullOrEmpty(sdkKey) ?
+Configuration.Builder("local-file-only").DataSource(FileData.DataSource().FilePaths(path).AutoUpdate(true)).Events(Components.NoEvents).Build()
+: Configuration.Builder(sdkKey).Build();
+builder.Services.AddSingleton<ILdClient>(_ => new LdClient(ldConfig));
 
 builder.Services.AddMemoryCache();
 

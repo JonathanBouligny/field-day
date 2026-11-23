@@ -35,6 +35,14 @@ public class DailyStatusReport
     [Function("DailyStatusReport")]
     public async Task Run([TimerTrigger("0 0 9 * * *")] TimerInfo myTimer)
     {
+        Context context = Context.New("daily-status-report-function");
+
+        if (!_ldClient.BoolVariation("daily-status-report-enabled", context, true))
+        {
+            _logger.LogInformation("Daily status report disabled by flag");
+            return;
+        }
+
         string to = _configuration["ReportRecipient"] ?? throw new InvalidOperationException("ReportRecipient configuration value not set.");
 
         List<FieldDay> errored = await _fieldDayService.GetByStatusAsync(FieldDayStatus.Error);
@@ -42,7 +50,6 @@ public class DailyStatusReport
 
         string subject = "Number of errors " + errored.Count;
 
-        Context context = Context.New("daily-status-report-function");
         string version = _ldClient.StringVariation("status-report-template", context, "v1");
         _logger.LogInformation("Using status report template version {version}", version);
         string template = await _templateStore.GetAsync("status-report", version);

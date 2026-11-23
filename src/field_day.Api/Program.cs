@@ -15,9 +15,11 @@ builder.Services.AddDbContext<FieldDayContext>(options => options.UseNpgsql(buil
 builder.Services.AddScoped<IFieldDayService, FieldDayService>();
 
 string path = Path.Combine(builder.Environment.ContentRootPath, "flags.json");
-Configuration config = Configuration.Builder("local-file-only").DataSource(FileData.DataSource().FilePaths(path).AutoUpdate(true)).Events(Components.NoEvents).Build();
-builder.Services.AddSingleton<ILdClient>(_ => new LdClient(config));
-
+string? sdkKey = builder.Configuration["LaunchDarkly:SdkKey"];
+Configuration ldConfig = string.IsNullOrEmpty(sdkKey) ?
+Configuration.Builder("local-file-only").DataSource(FileData.DataSource().FilePaths(path).AutoUpdate(true)).Events(Components.NoEvents).Build()
+: Configuration.Builder(sdkKey).Build();
+builder.Services.AddSingleton<ILdClient>(_ => new LdClient(ldConfig));
 
 builder.Services.AddAuthorization();
 builder.Services.AddAuthentication("Bearer").AddJwtBearer();

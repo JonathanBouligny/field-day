@@ -1,5 +1,6 @@
 {
   "flagValues": {
-    "status-report-template": "v1"
+    "status-report-template": "v1",
+    "daily-status-report-enabled": true
   }
 }

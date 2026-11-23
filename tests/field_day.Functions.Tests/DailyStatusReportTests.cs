@@ -12,12 +12,15 @@ namespace field_day.Functions.Tests;
 
 public class DailyStatusReportTests
 {
-    private static ILdClient FakeLdClient(string version)
+    private static ILdClient FakeLdClient(string version, bool enabled)
     {
         var td = TestData.DataSource();
         td.Update(td.Flag("status-report-template")
             .Variations(LdValue.Of("v1"), LdValue.Of("v2"))
             .VariationForAll(version == "v1" ? 0 : 1));
+
+        td.Update(td.Flag("daily-status-report-enabled")
+            .VariationForAll(enabled));
 
         var config = Configuration.Builder("local-file-only")
             .DataSource(td)
@@ -33,7 +36,7 @@ public class DailyStatusReportTests
             .Build();
 
     [Fact]
-    public async Task Run_Sends_TEmplateVersion_FromFlag_WithPlaceholdersFillder()
+    public async Task Run_Sends_TemplateVersion_FromFlag_WithPlaceholdersFilled()
     {
         // Arrange
         var mockService = new Mock<IFieldDayService>();
@@ -46,7 +49,7 @@ public class DailyStatusReportTests
         mockStore.Setup(service => service.GetAsync("status-report", "v2")).ReturnsAsync("{Count} errors: {Ids}");
         var mockEmail = new Mock<IEmailSender>();
 
-        var sut = new DailyStatusReport(mockService.Object, mockEmail.Object, Microsoft.Extensions.Logging.Abstractions.NullLogger<DailyStatusReport>.Instance, Config("ops@example.com"), mockStore.Object, FakeLdClient("v2"));
+        var sut = new DailyStatusReport(mockService.Object, mockEmail.Object, Microsoft.Extensions.Logging.Abstractions.NullLogger<DailyStatusReport>.Instance, Config("ops@example.com"), mockStore.Object, FakeLdClient("v2", true));
 
         // Act 
 
@@ -66,11 +69,24 @@ public class DailyStatusReportTests
             NullLogger<DailyStatusReport>.Instance,
             Config(null),
             Mock.Of<ITemplateStore>(),
-            FakeLdClient("v1")
+            FakeLdClient("v1", true)
         );
 
         await Assert.ThrowsAsync<InvalidOperationException>(() => sut.Run(null!));
 
         mockService.Verify(s => s.GetByStatusAsync(It.IsAny<FieldDayStatus>()), Times.Never);
+    }
+
+    [Fact]
+    public async Task Run_DoesNothing_WhenKillSwitchIsOff()
+    {
+        var mockService = new Mock<IFieldDayService>();
+        var mockEmail = new Mock<IEmailSender>();
+        var sut = new DailyStatusReport(mockService.Object, mockEmail.Object, NullLogger<DailyStatusReport>.Instance, Config("ops@example.com"), Mock.Of<ITemplateStore>(), FakeLdClient("v1", enabled: false));
+
+        await sut.Run(null!);
+
+        mockService.Verify(s => s.GetByStatusAsync(It.IsAny<FieldDayStatus>()), Times.Never);
+        mockEmail.Verify(e => e.SendAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>()), Times.Never);
     }
 }

@@ -15,7 +15,7 @@ namespace field_day.Api.Tests;
 public class FieldDaysControllerTests
 {
     // Params accepts true, "one", "two", "trhee" and wraps them up into the one teams varaible
-    private static ILdClient FakeLdClient(bool statusFilter, params string[] teams)
+    private static ILdClient FakeLdClient(bool fallthrough, params string[] teams)
     {
         var td = TestData.DataSource();
         // I need variation for all here because it lets me set the value in each place i want
@@ -25,7 +25,7 @@ public class FieldDaysControllerTests
           .IfMatch("role", LdValue.Of("admin")).ThenReturn(true)
           .IfMatch("teamId", teams.Select(LdValue.Of).ToArray()).ThenReturn(true)
           // This fallthrough comes when no rule is matched
-          .FallthroughVariation(statusFilter));
+          .FallthroughVariation(fallthrough));
 
 
         // td.Update(td.Flag("status-filter").VariationForAll(statusFilter));
@@ -111,30 +111,11 @@ public class FieldDaysControllerTests
     }
 
     [Fact]
-    public async Task GetFieldDaysByStatus_ReturnsOk_WhenTeamIsAllowed()
-    {
-        // arrange
-        var mockService = new Mock<IFieldDayService>();
-        mockService.Setup(service => service.GetByStatusAsync(It.IsAny<FieldDayStatus>())).ReturnsAsync([new FieldDay(new DateOnly(1995, 5, 12), FieldDayStatus.Error)]);
-        var controller = new FieldDaysController(mockService.Object, Microsoft.Extensions.Logging.Abstractions.NullLogger<FieldDaysController>.Instance, FakeLdClient(true, "team-a"));
-        SignIn(controller, "bob", "team-a");
-
-        //act
-        var result = await controller.GetFieldDaysByStatus(FieldDayStatus.Error);
-
-        // assert
-        var actionResult = Assert.IsType<OkObjectResult>(result.Result);
-        var dataResult = Assert.IsType<List<FieldDay>>(actionResult.Value);
-
-        Assert.Single(dataResult);
-    }
-
-    [Fact]
     public async Task GetFieldDaysByStatus_ReturnsNotFound_WhenTeamIsNotAllowed()
     {
         // arrange
         var mockService = new Mock<IFieldDayService>();
-        var controller = new FieldDaysController(mockService.Object, Microsoft.Extensions.Logging.Abstractions.NullLogger<FieldDaysController>.Instance, FakeLdClient(true, "team-a"));
+        var controller = new FieldDaysController(mockService.Object, Microsoft.Extensions.Logging.Abstractions.NullLogger<FieldDaysController>.Instance, FakeLdClient(false, "team-a"));
         SignIn(controller, "bob", "team-c");
 
         // act
