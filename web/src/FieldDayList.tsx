@@ -1,8 +1,10 @@
 import { useState, useEffect } from "react";
 import { getFieldDays } from "./api";
 import { STATUS_NAMES, type FieldDay } from "./types";
+import { useBoolVariation } from "@launchdarkly/react-sdk";
 
 export default function FieldDayList() {
+  const showId = useBoolVariation("show-id-column", false);
   const [fieldDays, setFieldDays] = useState<FieldDay[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
@@ -36,7 +38,7 @@ export default function FieldDayList() {
         <tr>
           <th>Date</th>
           <th>Status</th>
-          <th>Id</th>
+          {showId && <th>Id</th>}
         </tr>
       </thead>
       <tbody>
@@ -44,7 +46,7 @@ export default function FieldDayList() {
           <tr key={f.id}>
             <td>{f.date}</td>
             <td>{STATUS_NAMES[f.status]}</td>
-            <td>{f.id}</td>
+            {showId && <td>{f.id}</td>}
           </tr>
         ))}
       </tbody>
