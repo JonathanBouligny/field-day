@@ -43,10 +43,8 @@ export default function NewFieldDay() {
           ))}
         </select>
       </label>
-      <label>
-        <button type="submit">Create</button>
-        {error && <p>{error}</p>}
-      </label>
+      <button type="submit">Create</button>
+      {error && <p>{error}</p>}
     </form>
   );
 }

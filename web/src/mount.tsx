@@ -1,5 +1,5 @@
 import { StrictMode } from "react";
-import { createRoot } from "react-dom/client";
+import { createRoot, type Root } from "react-dom/client";
 import { createLDReactProvider } from "@launchdarkly/react-sdk";
 import "./index.css";
 import App from "./App.tsx";
