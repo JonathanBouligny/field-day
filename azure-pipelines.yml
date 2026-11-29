@@ -40,17 +40,17 @@ jobs:
       - task: UseNode@1
         displayName: Install Node 22
         inputs:
-          version: '22.x'
+          version: "22.x"
 
       - script: npm ci
         workingDirectory: web
 
       - script: npm run lint
         workingDirectory: web
-      
+
       - script: npm run build
         workingDirectory: web
-      
+
       - script: npx vitest run --reporter-junit --outputFile=junit.xml
         displayName: vitest
         workingDirectory: web

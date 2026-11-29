@@ -1,8 +1,6 @@
 import { render, screen } from "@testing-library/react";
 import { vi, it, expect } from "vitest";
 import FieldDayList from "./FieldDayList";
-import { useBoolVariation } from "@launchdarkly/react-sdk";
-import { MemoryRouter } from "react-router";
 
 vi.mock("./api", () => ({
   getFieldDays: vi
