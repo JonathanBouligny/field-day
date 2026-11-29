@@ -8,7 +8,7 @@ using LaunchDarkly.Sdk.Server;
 using LaunchDarkly.Sdk.Server.Interfaces;
 using System.Security.Claims;
 using Microsoft.AspNetCore.Http;
-using Microsoft.AspNetCore.Http.HttpResults;
+using Microsoft.Extensions.Logging.Abstractions;
 
 namespace field_day.Api.Tests;
 
@@ -62,7 +62,7 @@ public class FieldDaysControllerTests
         var mockService = new Mock<IFieldDayService>();
         mockService.Setup(service => service.GetAllAsync()).ReturnsAsync(new List<FieldDay> { new FieldDay(new DateOnly(1995, 05, 12), FieldDayStatus.Published), new FieldDay(new DateOnly(1993, 11, 30), FieldDayStatus.Published) });
 
-        var controller = new FieldDaysController(mockService.Object, Microsoft.Extensions.Logging.Abstractions.NullLogger<FieldDaysController>.Instance, FakeLdClient(true, "team-a"));
+        var controller = new FieldDaysController(mockService.Object, NullLogger<FieldDaysController>.Instance, FakeLdClient(true, "team-a"));
 
         // act - execute the target method function or abi behavior under test idealy focused on a single action
         var result = await controller.GetFieldDays();
@@ -82,7 +82,7 @@ public class FieldDaysControllerTests
         // Arrange
         var mockService = new Mock<IFieldDayService>();
         mockService.Setup(service => service.GetByIdAsync(It.IsAny<Guid>())).ReturnsAsync((FieldDay?)null);
-        var controller = new FieldDaysController(mockService.Object, Microsoft.Extensions.Logging.Abstractions.NullLogger<FieldDaysController>.Instance, FakeLdClient(true, "team-a"));
+        var controller = new FieldDaysController(mockService.Object, NullLogger<FieldDaysController>.Instance, FakeLdClient(true, "team-a"));
 
         // Act
         var result = await controller.GetFieldDay(Guid.NewGuid());
@@ -98,7 +98,7 @@ public class FieldDaysControllerTests
     {
         // Arrange
         var mockService = new Mock<IFieldDayService>();
-        var controller = new FieldDaysController(mockService.Object, Microsoft.Extensions.Logging.Abstractions.NullLogger<FieldDaysController>.Instance, FakeLdClient(false, "team-a"));
+        var controller = new FieldDaysController(mockService.Object, NullLogger<FieldDaysController>.Instance, FakeLdClient(false, "team-a"));
         SignIn(controller, "carol", "team-z");
         // Act
         var result = await controller.GetFieldDaysByStatus(FieldDayStatus.Error);
@@ -115,7 +115,7 @@ public class FieldDaysControllerTests
     {
         // arrange
         var mockService = new Mock<IFieldDayService>();
-        var controller = new FieldDaysController(mockService.Object, Microsoft.Extensions.Logging.Abstractions.NullLogger<FieldDaysController>.Instance, FakeLdClient(false, "team-a"));
+        var controller = new FieldDaysController(mockService.Object, NullLogger<FieldDaysController>.Instance, FakeLdClient(false, "team-a"));
         SignIn(controller, "bob", "team-c");
 
         // act
@@ -132,7 +132,7 @@ public class FieldDaysControllerTests
         // Arrange
         var mockService = new Mock<IFieldDayService>();
         mockService.Setup(service => service.GetByStatusAsync(It.IsAny<FieldDayStatus>())).ReturnsAsync([new FieldDay(new DateOnly(1995, 5, 12), FieldDayStatus.Error)]);
-        var controller = new FieldDaysController(mockService.Object, Microsoft.Extensions.Logging.Abstractions.NullLogger<FieldDaysController>.Instance, FakeLdClient(false, "team-a", "team-b"));
+        var controller = new FieldDaysController(mockService.Object, NullLogger<FieldDaysController>.Instance, FakeLdClient(false, "team-a", "team-b"));
         SignIn(controller, "alice", "team-a", admin: true);
 
         // Act
@@ -152,7 +152,7 @@ public class FieldDaysControllerTests
         // arrange
         var mockService = new Mock<IFieldDayService>();
         mockService.Setup(service => service.GetByStatusAsync(It.IsAny<FieldDayStatus>())).ReturnsAsync([new FieldDay(new DateOnly(1995, 5, 12), FieldDayStatus.Error)]);
-        var controller = new FieldDaysController(mockService.Object, Microsoft.Extensions.Logging.Abstractions.NullLogger<FieldDaysController>.Instance, FakeLdClient(false, "team-a", "team-b"));
+        var controller = new FieldDaysController(mockService.Object, NullLogger<FieldDaysController>.Instance, FakeLdClient(false, "team-a", "team-b"));
         SignIn(controller, "alice", "team-a", admin: false);
 
         // act
@@ -170,7 +170,7 @@ public class FieldDaysControllerTests
     {
         // arrange
         var mockService = new Mock<IFieldDayService>();
-        var controller = new FieldDaysController(mockService.Object, Microsoft.Extensions.Logging.Abstractions.NullLogger<FieldDaysController>.Instance, FakeLdClient(false, "team-a", "team-b"));
+        var controller = new FieldDaysController(mockService.Object, NullLogger<FieldDaysController>.Instance, FakeLdClient(false, "team-a", "team-b"));
         SignIn(controller, "alice", "team-z", admin: false);
 
         // act
@@ -180,4 +180,34 @@ public class FieldDaysControllerTests
         Assert.IsType<NotFoundResult>(result.Result);
         mockService.Verify(service => service.GetByStatusAsync(It.IsAny<FieldDayStatus>()), Times.Never);
     }
+
+    [Theory]
+    [InlineData("alice", "team-a", true, true)]
+    [InlineData("alice", "team-a", false, true)]
+    [InlineData("alice", "team-z", false, false)]
+    public async Task GetFieldDaysByStatus_FollowsTheTargetingRules(string name, string teamId, bool admin, bool expectOk)
+    {
+        // arrange
+        var mockService = new Mock<IFieldDayService>();
+        mockService.Setup(s => s.GetByStatusAsync(It.IsAny<FieldDayStatus>())).ReturnsAsync([new FieldDay(new DateOnly(1995, 5, 12), FieldDayStatus.Error)]);
+
+        var controller = new FieldDaysController(mockService.Object, NullLogger<FieldDaysController>.Instance, FakeLdClient(false, "team-a", "team-b"));
+        SignIn(controller, name, teamId, admin);
+
+        // act
+        var result = await controller.GetFieldDaysByStatus(FieldDayStatus.Error);
+
+        // assert
+        if (expectOk)
+        {
+            var ok = Assert.IsType<OkObjectResult>(result.Result);
+            Assert.Single(Assert.IsType<List<FieldDay>>(ok.Value));
+        }
+        else
+        {
+            Assert.IsType<NotFoundResult>(result.Result);
+            mockService.Verify(s => s.GetByStatusAsync(It.IsAny<FieldDayStatus>()), Times.Never);
+        }
+    }
+
 }
