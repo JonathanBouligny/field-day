@@ -51,7 +51,7 @@ jobs:
       - script: npm run build
         workingDirectory: web
 
-      - script: npx vitest run --reporter-junit --outputFile=junit.xml
+      - script: npx vitest run --reporter=junit --outputFile=junit.xml
         displayName: vitest
         workingDirectory: web
 
