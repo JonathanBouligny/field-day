@@ -10,12 +10,12 @@ jobs:
     steps:
       - task: UseDotNet@2
         displayName: Install .NET 10 SDK
-        input:
+        inputs:
           packageType: SDK
           version: "10.x"
 
       - task: DotNetCoreCLI@2
-        dislayName: dotnet restore
+        displayName: dotnet restore
         inputs:
           command: restore
           projects: field-day.sln
@@ -56,7 +56,7 @@ jobs:
         workingDirectory: web
 
       - task: PublishTestResults@2
-        dislayName: Publish Vitest results
+        displayName: Publish Vitest results
         condition: suceedOrFailed()
         inputs:
           testResultsFormat: JUnit
