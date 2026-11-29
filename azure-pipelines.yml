@@ -1,0 +1,63 @@
+trigger:
+  - master
+
+pool:
+  vmImage: "ubuntu-latest"
+
+jobs:
+  - job: dotnet
+    displayName: .Net build and test
+    steps:
+      - task: UseDotNet@2
+        displayName: Install .NET 10 SDK
+        input:
+          packageType: SDK
+          version: "10.x"
+
+      - task: DotNetCoreCLI@2
+        dislayName: dotnet restore
+        inputs:
+          command: restore
+          projects: field-day.sln
+
+      - task: DotNetCoreCLI@2
+        displayName: dotnet build
+        inputs:
+          command: build
+          projects: field-day.sln
+          arguments: "--configuration Release --no-restore"
+
+      - task: DotNetCoreCLI@2
+        displayName: dotnet test
+        inputs:
+          command: test
+          projects: field-day.sln
+          arguments: "--configuration Release --no-build"
+
+  - job: web
+    displayName: React lint, build and test
+    steps:
+      - task: UseNode@1
+        displayName: Install Node 22
+        inputs:
+          version: '22.x'
+
+      - script: npm ci
+        workingDirectory: web
+
+      - script: npm run lint
+        workingDirectory: web
+      
+      - script: npm run build
+        workingDirectory: web
+      
+      - script: npx vitest run --reporter-junit --outputFile=junit.xml
+        displayName: vitest
+        workingDirectory: web
+
+      - task: PublishTestResults@2
+        dislayName: Publish Vitest results
+        condition: suceedOrFailed()
+        inputs:
+          testResultsFormat: JUnit
+          testResultsFiles: web/junit.xml
