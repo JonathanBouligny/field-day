@@ -27,7 +27,6 @@ public class FieldDaysControllerTests
           // This fallthrough comes when no rule is matched
           .FallthroughVariation(fallthrough));
 
-
         // td.Update(td.Flag("status-filter").VariationForAll(statusFilter));
 
         // var items = new List<LdValue>();
