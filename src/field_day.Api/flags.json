@@ -1,6 +1,5 @@
 {
   "flagValues": {
-    "status-filter": true,
-    "status-filter-teams": ["team-a", "team-b"]
+    "status-filter": true
   }
 }

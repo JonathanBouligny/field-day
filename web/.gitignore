@@ -12,6 +12,9 @@ dist
 dist-ssr
 *.local
 
+# Vitest JUnit report written by the CI pipeline
+junit.xml
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json

@@ -52,14 +52,10 @@ public class FieldDaysController : ControllerBase
             .Set("role", User.IsInRole("admin") ? "admin" : "staff")
             .Set("teamId", User.FindFirst("teamId")?.Value ?? "")
             .Build();
-        // So we get a json variation thats an ld value in the context we created and the default value is an Array
-        // Then we convert the LdValue Array to a list of strings, So the empty list means no ones allowed
-        // global switch
-        // The default here only happens where the flag cant be evluated at all like a mispelled key or the store is empty. Nothing in the testing hits this.
+        // The targeting rules (admin, allowed teams, fallthrough) live in the LaunchDarkly
+        // dashboard. The code describes the caller and asks the flag. The `false` fallback is
+        // only served when evaluation itself fails, for example an unknown flag key.
         if (!_ldclient.BoolVariation("status-filter", context, false)) return NotFound();
-        // var teams = _ldclient.JsonVariation("status-filter-teams", context, LdValue.ArrayOf()).AsList(LdValue.Convert.String);
-        // // team switch
-        // if (teamId is null || !teams.Contains(teamId)) return NotFound();
         return Ok(await _fieldDays.GetByStatusAsync(status));
     }
 }

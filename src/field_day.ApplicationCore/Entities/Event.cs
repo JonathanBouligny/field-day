@@ -6,9 +6,11 @@ public class Event
 
     public Guid id { get; set; }
 
-    public string name { get; set; }
+    public string name { get; set; } = "";
 
-    public List<Guid> participants;
+    // Public fields, not properties, so EF Core and System.Text.Json ignore them.
+    // Mapping them is a schema change and was left out of scope.
+    public List<Guid> participants = new();
 
-    public List<Guid> winners;
+    public List<Guid> winners = new();
 }
